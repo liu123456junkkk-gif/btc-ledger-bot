@@ -9,15 +9,21 @@ the score is the BTC balance at the end.
 
 ## Data
 
-- 14 pairs: ETH, SOL, XRP, DOGE, ADA, AVAX, LINK, DOT, ATOM, UNI, ARB, LTC,
-  NEAR, FIL — each quoted in BTC.
-- 15-minute OHLC candles, 90 days. By default the candles are deterministic
-  synthetic bars generated from a fixed seed (`BASE_SEED = 20261210`), so the
-  backtest is reproducible. Pass `--csv <dir>` to replay real candles instead
-  (one CSV per pair, `timestamp,open,high,low,close`, one row per 15-minute
-  bar).
-- Signals are computed on the close of bar `i` and filled at the open of bar
-  `i+1`, so there is no look-ahead.
+- 3 tradable assets in the grading window: ETH, SOL, RAY, each quoted in BTC
+  (the kit records only these; BTC itself is the base currency and is never
+  traded). The harness sends one JSON candle line per asset per 15-minute
+  step, in the order ETH, SOL, RAY, and the bot answers each line with exactly
+  one JSON decision before the next line is sent.
+- A candle line is `{"asset":"ETH","t":<close ms>,"open":"…","high":"…",
+  "low":"…","close":"…","volume":"0"}`. Prices are decimal integer strings
+  in pBTC per whole unit. A decision is `{"action":"hold"}`,
+  `{"action":"buy","pct":N}` or `{"action":"sell","pct":N}` with N a whole
+  number from 20 to 100 (percent of total holdings).
+- The bot is fully deterministic and keeps its own per-asset state (close
+  history, holding flag, entry price and time) from the lines it has answered,
+  so the two grading runs agree.
+- Signals are computed from the closes seen so far for that asset, including
+  the current candle's close, so there is no look-ahead.
 
 ## Entries (long only)
 
@@ -57,10 +63,11 @@ cooldown and the 4-position cap are the main defences against fee bleed on
 15-minute bars. The 8% hard stop bounds the loss on any single trade to the
 2% risk budget.
 
-## What the backtest shows (synthetic candles)
+## What the practice grading shows
 
-On the deterministic synthetic data the bot ends with more BTC than it
-started with. The numbers in the README are the result of that synthetic
-run, not a promise about live markets: the synthetic candles are a stand-in
-for real data, and real 15-minute altcoin/BTC candles are noisier. Run it
-with `--csv <dir>` on real candles before trusting any figure.
+On the kit's practice window (288 steps of 15-minute candles, ETH/SOL/RAY
+against BTC) the bot finishes with slightly more BTC than it started with,
+after the 0.3% fee on each trade and the drawdown penalty in the score. The
+practice numbers are a check that the bot follows the protocol and trades,
+not a promise about the final window: the final candles are recorded after
+entries close and are a different 3 days of market data.
