@@ -53,7 +53,10 @@ const PAIRS: ReadonlyArray<{ symbol: string; startPrice: number; vol: number }> 
 const START_BTC = 1;
 const FEE_RATE = 0.003; // 0.3% per trade
 const BARS = 8640; // 90 days of 15-minute bars
-const BASE_SEED = 20261210;
+const BASE_SEED = 20261210; // fixed seed (the entry date, 2026-12-10): the same
+// seed always regenerates the same synthetic candles, so the backtest is
+// reproducible run to run; change it only to test sensitivity, never to
+// cherry-pick a better-looking backtest.
 const EMA_FAST = 48; // 12h on 15m bars
 const EMA_SLOW = 192; // 48h on 15m bars
 const RSI_PERIOD = 14;
